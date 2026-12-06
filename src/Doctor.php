@@ -12,7 +12,7 @@ use Composer\Semver\VersionParser;
 /**
  * Checks the Platform Requirements Scaleway's "composer install --no-dev" checks against a Function Runtime of the
  * catalogue: an unmet one fails that install silently, and every Invocation then answers a 500.
- * See docs/adr/0013-check-platform-requirements-against-an-explicit-function-runtime.md.
+ * See docs/adr/0010-check-platform-requirements-against-an-explicit-function-runtime.md.
  *
  * @phpstan-import-type FunctionRuntime from FunctionRuntimeCatalogue
  */
