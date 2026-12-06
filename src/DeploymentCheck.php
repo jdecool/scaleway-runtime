@@ -203,7 +203,7 @@ final readonly class DeploymentCheck
         foreach (array_filter($this->scw(['function', 'namespace', 'list', ...$region]), \is_array(...)) as $namespace) {
             $namespaces[self::string($namespace, 'id')] = self::string($namespace, 'name');
         }
-        // Scaleway's name filter also matches the functions whose name contains the one asked for.
+        // Scaleway's name filter is exact today, but nothing documents it: another name must never be checked.
         $candidates = array_values(array_filter(
             array_filter($this->scw(['function', 'function', 'list', 'name='.$name, ...$region]), \is_array(...)),
             fn (array $function): bool => $name === self::string($function, 'name')

@@ -19,6 +19,6 @@ The tool follows redirections itself, sending the token to the first origin only
 ## Consequences
 
 - `--function` needs `scw` installed and configured where the check runs; a full URL needs nothing but `ext-curl`.
-- Function names are compared exactly on our side, as Scaleway's `name` filter also returns the functions whose name contains the one asked for.
+- Function names are also compared exactly on our side: Scaleway's `name` filter was measured exact, but is not documented as such, and checking another function would pass for the wrong reason.
 - A function in `error` fails the check at once, with its `error_message`, instead of waiting out the timeout.
 - The check proves that one route answers, not that the whole application works: the route should go through the Kernel, not be a Static File.

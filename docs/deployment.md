@@ -2,7 +2,7 @@
 
 [example/terraform](../example/terraform/main.tf) deploys the [example application](../example) with its `php85` runtime, `handler.handle`, `APP_ENV=prod`, the `APP_SECRET` and `SCALEWAY_CRON_SECRET` secrets, an optional `SCALEWAY_HOST`, a CRON trigger calling `POST /` and one running a command.
 Its [README](../example/README.md#deploy-it) gives the commands.
-That Terraform code was written against the `scaleway/scaleway` provider v2.92 documentation and has never been applied; the [probe](../probe/terraform/main.tf)'s, written the same way, has.
+That Terraform code was written against the `scaleway/scaleway` provider v2.92 documentation, and applied, redeployed and destroyed on 2026-12-06.
 
 Redeploy by running `scaleway-package` again, then `terraform apply`.
 Replacing a function, for instance to change its `runtime`, deletes its CRON triggers on Scaleway's side: give them a `lifecycle { replace_triggered_by = [scaleway_function.<name>.id] }`, as the example does, so the same apply recreates them.

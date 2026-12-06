@@ -45,6 +45,21 @@ Measured on 2026-11-14 on `php85` with a scratch function requiring `psr/log`, w
 - Nothing tells a failed deployment from a successful one: the status, `error_message`, `build_message` and `runtime_message` (empty) are the same, and Composer's output reaches neither Cockpit (no entry under the function's `resource_id`, nor anywhere in the project's logs) nor any `scw function` command.
 - The new instance logs `Function is not ready to serve requests yet...` and `Function is now ready to serve requests!` as usual, and the previous one `Forked function has terminated` about 40 seconds later.
 
+## Deployment status
+
+Measured on 2026-12-06 on `php85`, region `fr-par`, by deploying the [example application](../example) with its Terraform, redeploying it with a code change, and polling `scw function function list name=example -o json` every second.
+
+| Moment | `status` |
+| --- | --- |
+| First deployment, while Terraform creates the function | `pending`, for about 2 minutes |
+| First deployment done | `ready` |
+| Redeployment with a new zip | `pending` within seconds of the apply, for about 2 minutes, the previous version answering meanwhile |
+| Redeployment done | `ready`, the new version answering |
+
+- `scw function function list` and `scw function function get` answer the fields `scaleway-check` relies on: `id`, `name`, `namespace_id`, `region`, `status`, `domain_name` and `error_message` (`null` when there is none); `get` answers one object, `list` an array.
+- The `name` filter of `scw function function list` is exact: `name=exam` does not return a function named `example`.
+- `scaleway-check --function=example /hello`, started 20 seconds into the redeployment, waited about 1 minute 45 seconds for `ready`, then got `200` from the new version on its first attempt.
+
 ## Function Runtime Catalogue
 
 Measured on 2026-11-22 with the probe's `runtime` mode on `php84` and `php85`, region `fr-par`, the probe deployed with its Terraform for each, then destroyed.
