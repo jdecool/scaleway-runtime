@@ -101,8 +101,6 @@ class ScalewayRuntime extends SymfonyRuntime
     }
 
     /**
-     * Builds the Application from the Front Controller and picks the runner matching its type.
-     *
      * @param resource $errorLog where failures that must not change the Function Response are reported
      */
     public function createInvocationRunner(mixed $errorLog): InvocationRunner
