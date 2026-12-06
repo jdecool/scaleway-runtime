@@ -23,7 +23,7 @@ Step by step, it:
 
 1. looks the function up by its exact name, narrowed by `--namespace` and `--region`, and fails when several functions match, listing them;
 2. packages the Application into a temporary zip as [`scaleway-package --runtime`](packaging.md) does, so an unmet [Platform Requirement](compatibility-check.md) stops it before anything changes on Scaleway;
-3. deploys the zip with `scw function deploy`, in the namespace of the function it found;
+3. deploys the zip with `scw function deploy`, in the namespace of the function it found, which returns once the new version is `ready`, about 2 minutes later ([measured](probe-results.md#deploying-with-scw));
 4. sets the handler to `handler.handle` when the function has another one;
 5. waits up to 5 minutes for the function to be `ready`, failing at once when it is in `error`;
 6. with `--check`, runs a Deployment Check on the route, with the defaults of `scaleway-check` and its [`SCALEWAY_FUNCTION_AUTH_TOKEN`](#private-functions) for a private function.

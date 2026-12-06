@@ -21,5 +21,6 @@ A function managed by Terraform can thus be redeployed with it without drifting 
 - A function found by the lookup is always deployed in its own namespace: without that, `scw function deploy` would create a second function in a namespace named after it.
 - A function created by `scaleway-deploy` has no environment variables nor secrets: the command lists those to set, and never reads them from `.env` files.
 - The handler of an existing function is set before the deployment, which applies it; the handler of a created function is set once it is `ready`, which redeploys it.
-- The command relies on `scw function deploy` answering once the new version is deployed or deploying, so that the readiness poll and the Deployment Check do not see the previous one, still `ready` for a few seconds ([measured](../probe-results.md#deployment-status)).
-  That behaviour of `scw` is to be measured before release; if it does not hold, the command must tell the new version from the previous one before trusting `ready`.
+- The command relies on `scw function deploy` returning only once the new version is `ready` ([measured](../probe-results.md#deploying-with-scw)), so that the readiness poll and the Deployment Check never see the previous one, which stays `ready` for a few seconds after a deployment starts ([measured](../probe-results.md#deployment-status)).
+  Should `scw` stop waiting, the command would have to tell the new version from the previous one before trusting `ready`.
+- `scw function deploy` writes its workflow steps on stdout before its JSON, even with `-o json`: the command reads the JSON from the last line.
