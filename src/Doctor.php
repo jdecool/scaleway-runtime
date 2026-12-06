@@ -41,8 +41,6 @@ final readonly class Doctor
     }
 
     /**
-     * Writes the report to the log.
-     *
      * @return bool false when a Platform Requirement is incompatible
      */
     public function check(string $appDir, string $functionRuntime): bool

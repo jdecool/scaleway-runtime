@@ -9,6 +9,7 @@ parameters:
         - tests
         - resources
         - bin/scaleway-check
+        - bin/scaleway-deploy
         - bin/scaleway-doctor
         - bin/scaleway-init
         - bin/scaleway-package
