@@ -95,7 +95,7 @@ SCALEWAY_HOST=${endpoint#https://} e2e/run.sh "$endpoint"
 terraform -chdir=terraform destroy
 ```
 
-Rerun `scaleway-package`, `terraform apply` (with the same `host`) and `scaleway-check` to deploy a new version.
+Rerun `scaleway-package`, `terraform apply` (with the same `host`) and `scaleway-check` to deploy a new version, or deploy only the code with `vendor/bin/scaleway-deploy --function=example --namespace=scaleway-runtime-example --runtime=php85 --check=/hello`, leaving the function's configuration to Terraform.
 `e2e/run.sh` checks that absolute URLs carry `SCALEWAY_HOST`, `localhost` when it is unset, as for a deployment without `host`.
 Against a deployment, `e2e/run.sh` skips the CRON scenarios, as only the platform triggers CRON Invocations.
 Check them in the [logs](../docs/logs.md) instead, after the triggers ran (at minutes 0 and 30): each one leaves its line, the second showing that `app:greet` ran as a Command Invocation.

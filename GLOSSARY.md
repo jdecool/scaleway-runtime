@@ -66,6 +66,10 @@ _Avoid_: Runtime catalogue, inventory
 A `php` or `ext-*` constraint that the application or one of its production packages declares, as Composer defines it.
 _Avoid_: Dependency, system requirement
 
+**Function Configuration**:
+Everything Scaleway holds about a function besides its code: its handler, Function Runtime, environment variables, secrets, CRON triggers, custom domains, memory and scaling.
+_Avoid_: Settings, config
+
 **Deployment Check**:
 An HTTP call to a route of the deployed function, failing unless it answers the expected status, to catch a deployment that Scaleway reports as ready but that cannot serve.
 _Avoid_: Health check, smoke test, check (alone, ambiguous with the compatibility check of `scaleway-doctor`)

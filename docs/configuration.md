@@ -54,7 +54,7 @@ Set these where the package's tools run (a workstation, a CI job), not on the fu
 
 | Variable | Kind | Why |
 | --- | --- | --- |
-| `SCALEWAY_FUNCTION_AUTH_TOKEN` | Secret | Only for private functions: the `X-Auth-Token` of a [Deployment Check](deployment.md#private-functions). |
+| `SCALEWAY_FUNCTION_AUTH_TOKEN` | Secret | Only for private functions: the `X-Auth-Token` of a [Deployment Check](deployment.md#private-functions), `scaleway-deploy --check` included. |
 
 ## Host
 
