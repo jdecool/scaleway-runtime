@@ -60,6 +60,18 @@ Measured on 2026-12-06 on `php85`, region `fr-par`, by deploying the [example ap
 - The `name` filter of `scw function function list` is exact: `name=exam` does not return a function named `example`.
 - `scaleway-check --function=example /hello`, started 20 seconds into the redeployment, waited about 1 minute 45 seconds for `ready`, then got `200` from the new version on its first attempt.
 
+## Deploying with `scw`
+
+Measured on 2026-12-06 on `php85`, region `fr-par`, with `scw` 2.67.0, by deploying the [example application](../example) with `scaleway-deploy`, to a function it created, then to the one created by the example's Terraform, while polling `scw function function list` every second.
+
+- `scw function deploy` creates the namespace and the function when missing, uploads the zip, and returns only once the function is `ready`: 2 minutes 16 seconds for a creation, about 2 minutes for a redeployment, the status being `pending` meanwhile.
+- With `-o json`, it still writes its workflow steps (`#0 Running workflow`, `#1 Creating or fetching namespace`, `#4 Deploying function`, each with its `DONE` duration) on stdout, then the deployed function as JSON on the last line, with the fields of `scw function function get`.
+- A function it creates gets the handler `handler.handle`, a `max_scale` of 5, 256 MB, a 300 second timeout, public privacy, and no environment variables nor secrets.
+- `scw function function update handler=<handler> redeploy=false` changes the handler at once, the function staying `ready` on its previous version; the next `scw function deploy` deploys with it.
+- Right after `scw function deploy` returned, a Static File added by the new zip answered `200` on the first attempt: the previous version no longer answers.
+- Redeploying with `scw function deploy` kept the environment variables, the secrets, the scaling, memory and timeout, and the CRON triggers, which stayed `ready`.
+- After redeploying the function of the example's Terraform with `scaleway-deploy --namespace=scaleway-runtime-example`, `terraform plan` showed no change: Terraform compares the hash of its own zip, not the deployed code.
+
 ## Function Runtime Catalogue
 
 Measured on 2026-11-22 with the probe's `runtime` mode on `php84` and `php85`, region `fr-par`, the probe deployed with its Terraform for each, then destroyed.

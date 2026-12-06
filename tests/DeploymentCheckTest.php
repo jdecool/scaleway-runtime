@@ -62,7 +62,7 @@ final class DeploymentCheckTest extends TestCase
         // Only the scw stand-in: the real one must never be reached.
         $this->path = $this->state.'/bin';
         mkdir($this->path);
-        file_put_contents($this->path.'/scw', '#!'.\PHP_BINARY."\n".file_get_contents(__DIR__.'/Fixtures/DeploymentCheck/scw.php'));
+        file_put_contents($this->path.'/scw', '#!'.\PHP_BINARY."\n".file_get_contents(__DIR__.'/Fixtures/scw.php'));
         chmod($this->path.'/scw', 0o755);
         $this->scenario(['namespaces' => [['id' => 'ns-1', 'name' => 'prod']], 'functions' => [self::FUNCTION]]);
     }
