@@ -1,0 +1,28 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use Composer\InstalledVersions;
+use JDecool\ScalewayRuntime\Deployer;
+use JDecool\ScalewayRuntime\DeploymentCheck;
+
+require $_composer_autoload_path ?? __DIR__.'/../vendor/autoload.php';
+
+$arguments = array_slice($argv ?? [], 1);
+if ([] !== array_intersect($arguments, ['-h', '--help'])) {
+    echo Deployer::USAGE, \PHP_EOL;
+    exit(0);
+}
+
+$token = getenv('SCALEWAY_FUNCTION_AUTH_TOKEN');
+// The check's success line is a progress line here: stdout only gets the deployment's.
+$check = static fn (string $url): bool => new DeploymentCheck([$url], false === $token || '' === $token ? null : $token, \STDERR, \STDERR)->run();
+try {
+    $deployer = new Deployer($arguments, (string) realpath(InstalledVersions::getRootPackage()['install_path']), $check, \STDOUT, \STDERR);
+} catch (InvalidArgumentException $e) {
+    fwrite(\STDERR, $e->getMessage().\PHP_EOL.\PHP_EOL.Deployer::USAGE.\PHP_EOL);
+    exit(1);
+}
+
+exit($deployer->run() ? 0 : 1);
