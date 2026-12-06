@@ -17,6 +17,7 @@ Vocabulary (Invocation, Event, Warm Process...) is defined in [GLOSSARY.md](GLOS
 - The Scaleway PHP runtimes `php84` or `php85` (PHP 8.4 or later).
 - Symfony 7.4 or 8.x components (`symfony/runtime`, `symfony/http-kernel`, `symfony/http-foundation`).
 - To build the deployment zip: the `zip` PHP extension.
+- To check a deployment: the `curl` PHP extension, and the [`scw` CLI](https://github.com/scaleway/scaleway-cli) to find a function by name.
 - macOS or Linux for the packaging and Emulator tools (see [Windows](docs/local-development.md#windows)).
 
 ## Installation

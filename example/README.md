@@ -90,11 +90,12 @@ export TF_VAR_cron_secret=$SCALEWAY_CRON_SECRET
 terraform -chdir=terraform apply
 endpoint=$(terraform -chdir=terraform output -raw endpoint)
 terraform -chdir=terraform apply -var host="${endpoint#https://}"
+vendor/bin/scaleway-check --function=example --namespace=scaleway-runtime-example /hello
 SCALEWAY_HOST=${endpoint#https://} e2e/run.sh "$endpoint"
 terraform -chdir=terraform destroy
 ```
 
-Rerun `scaleway-package` and `terraform apply` (with the same `host`) to deploy a new version.
+Rerun `scaleway-package`, `terraform apply` (with the same `host`) and `scaleway-check` to deploy a new version.
 `e2e/run.sh` checks that absolute URLs carry `SCALEWAY_HOST`, `localhost` when it is unset, as for a deployment without `host`.
 Against a deployment, `e2e/run.sh` skips the CRON scenarios, as only the platform triggers CRON Invocations.
 Check them in the [logs](../docs/logs.md) instead, after the triggers ran (at minutes 0 and 30): each one leaves its line, the second showing that `app:greet` ran as a Command Invocation.

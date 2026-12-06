@@ -15,3 +15,4 @@ A superseded record stays, as the history of the decision, and names the one tha
 | [0008](0008-let-scaleway-install-the-dependencies.md) | Scaleway installs the dependencies, and the cache is built on the platform |
 | [0009](0009-serve-static-files-from-the-function.md) | The function serves Static Files itself |
 | [0010](0010-check-platform-requirements-against-an-explicit-function-runtime.md) | Check declared Platform Requirements against an explicit Function Runtime |
+| [0011](0011-check-deployments-over-http-waiting-for-ready.md) | Deployments are checked over HTTP by `scaleway-check`, waiting for `ready` |

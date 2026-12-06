@@ -65,3 +65,7 @@ _Avoid_: Runtime catalogue, inventory
 **Platform Requirement**:
 A `php` or `ext-*` constraint that the application or one of its production packages declares, as Composer defines it.
 _Avoid_: Dependency, system requirement
+
+**Deployment Check**:
+An HTTP call to a route of the deployed function, failing unless it answers the expected status, to catch a deployment that Scaleway reports as ready but that cannot serve.
+_Avoid_: Health check, smoke test, check (alone, ambiguous with the compatibility check of `scaleway-doctor`)

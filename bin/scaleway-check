@@ -1,0 +1,24 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use JDecool\ScalewayRuntime\DeploymentCheck;
+
+require $_composer_autoload_path ?? __DIR__.'/../vendor/autoload.php';
+
+$arguments = array_slice($argv ?? [], 1);
+if ([] !== array_intersect($arguments, ['-h', '--help'])) {
+    echo DeploymentCheck::USAGE, \PHP_EOL;
+    exit(0);
+}
+
+$token = getenv('SCALEWAY_FUNCTION_AUTH_TOKEN');
+try {
+    $check = new DeploymentCheck($arguments, false === $token || '' === $token ? null : $token, \STDOUT, \STDERR);
+} catch (InvalidArgumentException $e) {
+    fwrite(\STDERR, $e->getMessage().\PHP_EOL.\PHP_EOL.DeploymentCheck::USAGE.\PHP_EOL);
+    exit(1);
+}
+
+exit($check->run() ? 0 : 1);
