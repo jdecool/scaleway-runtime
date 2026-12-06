@@ -48,6 +48,14 @@ The Emulator runs `dev` instead, unless it is started with an `APP_ENV`.
 For every other variable, real environment variables win over `.env` files, as usual with Symfony's Dotenv.
 `.env.local`, `.env.local.php` and `.env.*.local` are never shipped.
 
+### Variables of the tools
+
+Set these where the package's tools run (a workstation, a CI job), not on the function:
+
+| Variable | Kind | Why |
+| --- | --- | --- |
+| `SCALEWAY_FUNCTION_AUTH_TOKEN` | Secret | Only for private functions: the `X-Auth-Token` of a [Deployment Check](deployment.md#private-functions). |
+
 ## Host
 
 No `Host` header reaches the function, so the runtime cannot know the domain it is called on.
