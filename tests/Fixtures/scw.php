@@ -33,7 +33,9 @@ if ('function namespace list' === $command) {
             copy(substr($argument, 9), $state.'/deployed.zip');
         }
     }
-    echo json_encode($known[0]);
+    // As the real one, which writes its workflow on stdout before the JSON, even with "-o json".
+    echo "#0 Running workflow\n\n#1 Creating or fetching namespace\n#1 DONE 19.7s\n\n#4 Deploying function\n#4 DONE 136.0s\n";
+    echo json_encode($known[0]), "\n";
 } elseif ('function function update' === $command) {
     $function = array_values(array_filter($known, static fn (array $f): bool => $f['id'] === $arguments[3]))[0];
     echo json_encode(['handler' => 'handler.handle', 'status' => 'pending'] + $function);

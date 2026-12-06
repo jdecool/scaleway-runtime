@@ -113,7 +113,9 @@ final readonly class ScalewayCli
         if (0 !== proc_close($process)) {
             throw new \RuntimeException(\sprintf("\"%s\" failed:\n%s", implode(' ', \array_slice($command, 0, -2)), trim($errors.\PHP_EOL.$output)));
         }
-        $decoded = json_decode($output, true);
+        // "scw function deploy" writes its workflow steps on stdout before the JSON, even with "-o json".
+        $lines = preg_split('/\R/', trim($output)) ?: [];
+        $decoded = json_decode($output, true) ?? json_decode((string) end($lines), true);
         if (!\is_array($decoded)) {
             throw new \RuntimeException(\sprintf("\"%s\" did not answer JSON:\n%s", implode(' ', \array_slice($command, 0, -2)), $output));
         }
