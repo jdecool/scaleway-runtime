@@ -38,6 +38,7 @@
         "symfony/psr-http-message-bridge": "^7.4 || ^8.0"
     },
     "suggest": {
+        "ext-curl": "To run Deployment Checks with vendor/bin/scaleway-check",
         "ext-zip": "To build the deployment zip with vendor/bin/scaleway-package",
         "nyholm/psr7": "To run Front Controllers returning a PSR-15 request handler",
         "symfony/console": "To run Command Invocations and Front Controllers returning a Console Application or a Command",
@@ -54,6 +55,7 @@
         }
     },
     "bin": [
+        "bin/scaleway-check",
         "bin/scaleway-doctor",
         "bin/scaleway-init",
         "bin/scaleway-package",
