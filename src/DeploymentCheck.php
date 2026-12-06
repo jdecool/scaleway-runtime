@@ -198,88 +198,11 @@ final readonly class DeploymentCheck
      */
     private function resolve(string $name, float $deadline): string
     {
-        $region = null !== $this->region ? ['region='.$this->region] : [];
-        $namespaces = [];
-        foreach (array_filter($this->scw(['function', 'namespace', 'list', ...$region]), \is_array(...)) as $namespace) {
-            $namespaces[self::string($namespace, 'id')] = self::string($namespace, 'name');
-        }
-        // Scaleway's name filter is exact today, but nothing documents it: another name must never be checked.
-        $candidates = array_values(array_filter(
-            array_filter($this->scw(['function', 'function', 'list', 'name='.$name, ...$region]), \is_array(...)),
-            fn (array $function): bool => $name === self::string($function, 'name')
-                && (null === $this->namespace || $this->namespace === ($namespaces[self::string($function, 'namespace_id')] ?? null)),
-        ));
+        $scw = new ScalewayCli($this->region, $this->interval);
+        $function = $scw->find($name, $this->namespace, $scw->namespaces(), 'narrow the lookup with --namespace or --region, or pass the URL')
+            ?? throw new \RuntimeException(\sprintf('No function named "%s"%s.', $name, $scw->where($this->namespace)));
 
-        $where = (null !== $this->namespace ? \sprintf(' in the namespace "%s"', $this->namespace) : '').(null !== $this->region ? \sprintf(' in %s', $this->region) : '');
-        if ([] === $candidates) {
-            throw new \RuntimeException(\sprintf('No function named "%s"%s.', $name, $where));
-        }
-        if (\count($candidates) > 1) {
-            $lines = array_map(static fn (array $function): string => \sprintf(
-                '  %s  namespace %s  %s  %s',
-                self::string($function, 'name'),
-                $namespaces[self::string($function, 'namespace_id')] ?? self::string($function, 'namespace_id'),
-                self::string($function, 'region'),
-                self::string($function, 'domain_name'),
-            ), $candidates);
-
-            throw new \RuntimeException(\sprintf("%d functions are named \"%s\"%s: narrow the lookup with --namespace or --region, or pass the URL.\n%s", \count($candidates), $name, $where, implode("\n", $lines)));
-        }
-
-        $function = $candidates[0];
-        while (true) {
-            $status = self::string($function, 'status');
-            if ('ready' === $status) {
-                return self::string($function, 'domain_name');
-            }
-            if ('error' === $status) {
-                throw new \RuntimeException(\sprintf('The function "%s" is in error: %s', $name, self::string($function, 'error_message')));
-            }
-            if (microtime(true) + $this->interval >= $deadline) {
-                throw new \RuntimeException(\sprintf('The function "%s" was not ready within %ss (last status "%s").', $name, $this->timeout, $status));
-            }
-            usleep((int) ($this->interval * 1_000_000));
-            $function = $this->scw(['function', 'function', 'get', self::string($function, 'id'), 'region='.self::string($function, 'region')]);
-        }
-    }
-
-    /**
-     * @param list<string> $arguments
-     *
-     * @return array<mixed> the decoded JSON output
-     */
-    private function scw(array $arguments): array
-    {
-        if (null === self::executable('scw')) {
-            throw new \RuntimeException('The scw CLI is not in the PATH: install it (https://github.com/scaleway/scaleway-cli), or pass a full URL.');
-        }
-        $command = ['scw', ...$arguments, '-o', 'json'];
-        $process = proc_open($command, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
-        if (!\is_resource($process)) {
-            throw new \RuntimeException('Could not run scw.');
-        }
-        $output = (string) stream_get_contents($pipes[1]);
-        $errors = (string) stream_get_contents($pipes[2]);
-        if (0 !== proc_close($process)) {
-            throw new \RuntimeException(\sprintf("\"%s\" failed:\n%s", implode(' ', \array_slice($command, 0, -2)), trim($errors.\PHP_EOL.$output)));
-        }
-        $decoded = json_decode($output, true);
-        if (!\is_array($decoded)) {
-            throw new \RuntimeException(\sprintf("\"%s\" did not answer JSON:\n%s", implode(' ', \array_slice($command, 0, -2)), $output));
-        }
-
-        return $decoded;
-    }
-
-    private static function executable(string $name): ?string
-    {
-        foreach (explode(\PATH_SEPARATOR, (string) getenv('PATH')) as $directory) {
-            if ('' !== $directory && is_file($directory.'/'.$name) && is_executable($directory.'/'.$name)) {
-                return $directory.'/'.$name;
-            }
-        }
-
-        return null;
+        return ScalewayCli::field($scw->waitUntilReady($function, $deadline, $this->timeout), 'domain_name');
     }
 
     private static function origin(string $url): string
@@ -288,14 +211,6 @@ final readonly class DeploymentCheck
         $scheme = strtolower($parts['scheme'] ?? '');
 
         return $scheme.'://'.strtolower($parts['host'] ?? '').':'.($parts['port'] ?? ('https' === $scheme ? 443 : 80));
-    }
-
-    /**
-     * @param array<mixed> $data
-     */
-    private static function string(array $data, string $key): string
-    {
-        return \is_scalar($data[$key] ?? null) ? (string) $data[$key] : '';
     }
 
     /**
