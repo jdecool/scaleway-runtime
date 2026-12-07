@@ -97,8 +97,9 @@ The [Function Runtime Catalogue workflow](../.github/workflows/function-runtimes
 2. it regenerates the catalogue, and does nothing more when only the measurement dates changed;
 3. otherwise it opens a pull request from the `catalogue-update` branch, or force-pushes the open one, listing the changes.
 
-It needs the repository secrets `SCW_ACCESS_KEY`, `SCW_SECRET_KEY` and `SCW_DEFAULT_PROJECT_ID`, for an API key limited to Serverless Functions in a project dedicated to the probe.
-Pull requests opened with the default token do not trigger the CI: set a `CATALOGUE_PR_TOKEN` secret, a fine-grained token with the contents and pull requests permissions, for the CI to check them.
+It needs the repository secrets `SCW_ACCESS_KEY`, `SCW_SECRET_KEY` and `SCW_DEFAULT_PROJECT_ID`, for an API key limited to Serverless Functions in a project dedicated to the probe, and `CATALOGUE_PR_TOKEN`, a fine-grained token limited to this repository with the contents and pull requests write permissions.
+The job checks them before measuring anything.
+The default token cannot replace `CATALOGUE_PR_TOKEN`: the repository does not let GitHub Actions open pull requests, and a pull request opened with it would not trigger the CI that checks the catalogue.
 A failed deployment or query fails the job, without retry.
 Merging does not release: users get the new catalogue with the next version.
 
