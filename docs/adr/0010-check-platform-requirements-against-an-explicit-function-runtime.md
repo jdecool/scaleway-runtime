@@ -16,6 +16,7 @@ A weekly workflow measures each Function Runtime again and opens a pull request 
 - Comparing with the local PHP environment: rejected, local availability never establishes what Scaleway provides, and the Emulator running on the local PHP is precisely what hides such an incompatibility.
 - Catalogue entries derived from Scaleway's documentation: rejected, it lists neither every extension nor their versions, and every supported Function Runtime can be measured.
 - Downloading the catalogue at run time: rejected, the check must work offline and without Scaleway credentials, and a release keeps the check reproducible.
+  A download on request, into a file committed with the application, was adopted later ([0013](0013-publish-the-catalogue-for-download-into-the-application.md)).
 - Reimplementing Composer's constraints: rejected, `^`, `~`, `||` and stabilities are easy to get subtly wrong, and `composer/semver` is small and dependency-free.
 - Documenting `config.platform.php` instead of checking: rejected, it only states Composer's resolution assumptions, not what Scaleway provides.
 

@@ -59,7 +59,8 @@ The PHP environment managed by Scaleway that a function declares, named like `ph
 _Avoid_: Runtime (the Symfony component and this package), target, platform
 
 **Function Runtime Catalogue**:
-The record, shipped with the package, of the PHP version and extensions measured on each supported Function Runtime, with the date of the measurement.
+The record, published by this project, of the PHP version and extensions measured on each supported Function Runtime, with the date of the measurement.
+Each version of the package ships it, and an application can download the latest one into its own repository.
 _Avoid_: Runtime catalogue, inventory
 
 **Platform Requirement**:
