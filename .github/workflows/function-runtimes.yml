@@ -88,4 +88,4 @@ jobs:
             ${{ steps.catalogue.outputs.changes }}
             ```
 
-            Merging does not release: users get the new catalogue with the next version of `jdecool/scaleway-runtime`.
+            Merging publishes it on GitHub Pages, where `scaleway-doctor --update-catalogue` fetches it, and each next version of `jdecool/scaleway-runtime` also ships it.
