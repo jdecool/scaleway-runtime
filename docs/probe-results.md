@@ -103,6 +103,7 @@ The default token cannot replace `CATALOGUE_PR_TOKEN`: the repository does not l
 A failed deployment or query fails the job, without retry.
 
 Merging the pull request publishes the catalogue: on a push to `main` that changes it, the [publish workflow](../.github/workflows/publish-catalogue.yml) generates its JSON with [probe/publish.php](../probe/publish.php) and deploys it to GitHub Pages, at `https://jdecool.github.io/scaleway-runtime/function-runtimes.json`, where `scaleway-doctor --update-catalogue` fetches it (see [the compatibility check](compatibility-check.md#the-function-runtime-catalogue)).
+The same script writes a human-readable summary, one row per extension and one column per Function Runtime, published at <https://jdecool.github.io/scaleway-runtime/>.
 It needs GitHub Pages enabled on the repository with GitHub Actions as its source.
 Each next version of the package also ships the catalogue.
 
