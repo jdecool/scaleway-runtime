@@ -101,7 +101,10 @@ It needs the repository secrets `SCW_ACCESS_KEY`, `SCW_SECRET_KEY` and `SCW_DEFA
 The job checks them before measuring anything.
 The default token cannot replace `CATALOGUE_PR_TOKEN`: the repository does not let GitHub Actions open pull requests, and a pull request opened with it would not trigger the CI that checks the catalogue.
 A failed deployment or query fails the job, without retry.
-Merging does not release: users get the new catalogue with the next version.
+
+Merging the pull request publishes the catalogue: on a push to `main` that changes it, the [publish workflow](../.github/workflows/publish-catalogue.yml) generates its JSON with [probe/publish.php](../probe/publish.php) and deploys it to GitHub Pages, at `https://jdecool.github.io/scaleway-runtime/function-runtimes.json`, where `scaleway-doctor --update-catalogue` fetches it (see [the compatibility check](compatibility-check.md#the-function-runtime-catalogue)).
+It needs GitHub Pages enabled on the repository with GitHub Actions as its source.
+Each next version of the package also ships the catalogue.
 
 By hand, deploy the probe as its [README](../probe/README.md) says, save `curl -sS "$PROBE_URL/?mode=runtime"` as `tests/Fixtures/FunctionRuntimes/<runtime>.json` for each Function Runtime, and run `php probe/catalogue.php`, which prints what changed.
 A new Function Runtime gets its own fixture; the script names it after the PHP version measured, and refuses two fixtures of the same one.
