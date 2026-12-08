@@ -17,3 +17,4 @@ A superseded record stays, as the history of the decision, and names the one tha
 | [0010](0010-check-platform-requirements-against-an-explicit-function-runtime.md) | Check declared Platform Requirements against an explicit Function Runtime |
 | [0011](0011-check-deployments-over-http-waiting-for-ready.md) | Deployments are checked over HTTP by `scaleway-check`, waiting for `ready` |
 | [0012](0012-deploy-code-with-scw-leaving-the-configuration-to-terraform.md) | `scaleway-deploy` deploys the code with `scw`, and leaves the Function Configuration to Terraform |
+| [0013](0013-publish-the-catalogue-for-download-into-the-application.md) | The Function Runtime Catalogue is published on GitHub Pages and downloaded on request into the application |

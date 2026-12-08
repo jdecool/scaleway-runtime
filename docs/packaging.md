@@ -20,6 +20,7 @@ It refuses to build the zip, as Scaleway would install something else or fail wi
 | Your code, `composer.json`, `composer.lock`, `handler.php` | `vendor/` and `var/` (installed and built on the platform) |
 | `.env`, `.env.prod`... as they are | `tests/`, `phpunit.xml(.dist)`, `.phpunit.cache`, `.phpunit.result.cache`, `.php-cs-fixer.cache` |
 | | `.env.local`, `.env.local.php`, `.env.*.local` |
+| | `function-runtimes.json` at the root (read by the [compatibility check](compatibility-check.md#the-function-runtime-catalogue) only) |
 | | `.git`, `.idea`, `.vscode`, `.DS_Store`, `node_modules` anywhere |
 | | `.terraform`, `*.tfstate`, `*.tfstate.*` anywhere (Terraform state holds secrets in clear) |
 

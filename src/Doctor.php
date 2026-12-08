@@ -78,7 +78,7 @@ final readonly class Doctor
         }
 
         $this->report($rows);
-        $this->write(\sprintf('%d satisfied, %d unknown, %d incompatible on %s (measured %s)', $counts[self::SATISFIED], $counts[self::UNKNOWN], $counts[self::INCOMPATIBLE], $functionRuntime, self::date($target)));
+        $this->write(\sprintf('%d satisfied, %d unknown, %d incompatible on %s measured on %s (%s)', $counts[self::SATISFIED], $counts[self::UNKNOWN], $counts[self::INCOMPATIBLE], $functionRuntime, self::date($target), $this->catalogue->source($functionRuntime)));
         $this->write('This covers declared Platform Requirements only, not whether the application runs.');
 
         return 0 === $counts[self::INCOMPATIBLE];
@@ -190,7 +190,7 @@ final readonly class Doctor
             : \sprintf('%s %s it: deploy on %s, or use Serverless Containers for custom extensions or versions.', implode(', ', $others), 1 === \count($others) ? 'meets' : 'meet', implode(' or ', $others));
 
         // The catalogue may predate a PHP upgrade Scaleway made since.
-        return 'php' === $name ? $suggestion.' If Scaleway has upgraded PHP since the measurement, update jdecool/scaleway-runtime or re-run its probe.' : $suggestion;
+        return 'php' === $name ? $suggestion.' If Scaleway has upgraded PHP since the measurement, run "vendor/bin/scaleway-doctor --update-catalogue" for the latest one.' : $suggestion;
     }
 
     private function constraint(string $constraint, string $declarer): ConstraintInterface

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace JDecool\ScalewayRuntime\Tests;
 
+use JDecool\ScalewayRuntime\FunctionRuntimeCatalogue;
 use JDecool\ScalewayRuntime\Packager;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
@@ -44,6 +45,7 @@ final class PackagerTest extends TestCase
     #[TestWith(['terraform/.terraform'])]
     #[TestWith(['terraform/terraform.tfstate'])]
     #[TestWith(['terraform/terraform.tfstate.backup'])]
+    #[TestWith(['function-runtimes.json'])]
     public function testExcluded(string $path): void
     {
         self::assertTrue(Packager::isExcluded($path));
@@ -56,6 +58,7 @@ final class PackagerTest extends TestCase
     #[TestWith(['config/packages/var.yaml'])]
     #[TestWith(['public/index.php'])]
     #[TestWith(['handler.php'])]
+    #[TestWith(['config/function-runtimes.json'])]
     public function testIncluded(string $path): void
     {
         self::assertFalse(Packager::isExcluded($path));
@@ -193,6 +196,20 @@ final class PackagerTest extends TestCase
         }
         self::assertStringContainsString('INCOMPATIBLE  ext-not-on-scaleway *  required by acme/lib 1.0.0', $this->log());
         self::assertFileDoesNotExist($this->dir.'/function.zip');
+    }
+
+    public function testPlatformRequirementsAreCheckedAgainstTheNewestMeasurementOfTheApplication(): void
+    {
+        $this->requireInTheLock(['php' => '>=8.4.99']);
+        file_put_contents($this->appDir.'/function-runtimes.json', new FunctionRuntimeCatalogue(['php84' => ['measuredAt' => '2099-01-01T00:00:00Z', 'php' => '8.4.99', 'extensions' => []]])->toJson());
+
+        $this->package('php84');
+
+        self::assertStringContainsString('1 satisfied, 0 unknown, 0 incompatible on php84 measured on 2099-01-01 (function-runtimes.json)', $this->log());
+        $zip = new \ZipArchive();
+        self::assertTrue($zip->open($this->dir.'/function.zip'));
+        self::assertFalse($zip->locateName('function-runtimes.json'));
+        $zip->close();
     }
 
     public function testPlatformRequirementsAreNotCheckedWithoutAFunctionRuntime(): void

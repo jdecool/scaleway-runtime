@@ -38,7 +38,7 @@ final class DoctorTest extends TestCase
     {
         $this->application(['php' => '>=8.4', 'ext-ctype' => '*'], [self::package('acme/cache', ['php' => '^8.1', 'ext-Redis' => '^6.0'])]);
 
-        self::assertSame([true, "4 satisfied, 0 unknown, 0 incompatible on php84 (measured 2026-11-22)\n".self::SCOPE."\n"], $this->check('php84'));
+        self::assertSame([true, "4 satisfied, 0 unknown, 0 incompatible on php84 measured on 2026-11-22 (shipped with jdecool/scaleway-runtime)\n".self::SCOPE."\n"], $this->check('php84'));
     }
 
     public function testIncompatibleRequirementsAreReportedWithTheirDeclarerAndASuggestion(): void
@@ -50,13 +50,13 @@ final class DoctorTest extends TestCase
 
         self::assertSame([false, <<<'TXT'
             INCOMPATIBLE  php ^8.5        required by the application     php84: 8.4.28 (measured 2026-11-22)
-                          php85 meets it: deploy on php85, or use Serverless Containers for custom extensions or versions. If Scaleway has upgraded PHP since the measurement, update jdecool/scaleway-runtime or re-run its probe.
+                          php85 meets it: deploy on php85, or use Serverless Containers for custom extensions or versions. If Scaleway has upgraded PHP since the measurement, run "vendor/bin/scaleway-doctor --update-catalogue" for the latest one.
             INCOMPATIBLE  ext-sodium *    required by acme/crypto v1.0.0  php84: not loaded (measured 2026-11-22)
                           php85 meets it: deploy on php85, or use Serverless Containers for custom extensions or versions.
             INCOMPATIBLE  ext-redis ^7.0  required by acme/queue v1.0.0   php84: 6.3.0 (measured 2026-11-22)
                           No measured Function Runtime meets it: use Serverless Containers for custom extensions or versions.
 
-            0 satisfied, 0 unknown, 3 incompatible on php84 (measured 2026-11-22)
+            0 satisfied, 0 unknown, 3 incompatible on php84 measured on 2026-11-22 (shipped with jdecool/scaleway-runtime)
             This covers declared Platform Requirements only, not whether the application runs.
 
             TXT], $this->check('php84'));
@@ -86,7 +86,7 @@ final class DoctorTest extends TestCase
             'platform-dev' => ['ext-pcov' => '*'],
         ]);
 
-        self::assertSame([true, "1 satisfied, 0 unknown, 0 incompatible on php84 (measured 2026-11-22)\n".self::SCOPE."\n"], $this->check('php84'));
+        self::assertSame([true, "1 satisfied, 0 unknown, 0 incompatible on php84 measured on 2026-11-22 (shipped with jdecool/scaleway-runtime)\n".self::SCOPE."\n"], $this->check('php84'));
     }
 
     public function testProvidedAndReplacedExtensionsAreSatisfied(): void
@@ -102,7 +102,7 @@ final class DoctorTest extends TestCase
             ['provide' => ['ext-gmp' => '2.1.0']],
         );
 
-        self::assertSame([true, "3 satisfied, 0 unknown, 0 incompatible on php84 (measured 2026-11-22)\n".self::SCOPE."\n"], $this->check('php84'));
+        self::assertSame([true, "3 satisfied, 0 unknown, 0 incompatible on php84 measured on 2026-11-22 (shipped with jdecool/scaleway-runtime)\n".self::SCOPE."\n"], $this->check('php84'));
     }
 
     public function testProviderNotMatchingTheConstraintDoesNotSatisfyIt(): void
@@ -123,7 +123,7 @@ final class DoctorTest extends TestCase
             UNKNOWN  lib-icu >=72  required by the application  not in the Function Runtime Catalogue
             UNKNOWN  php-64bit *   required by the application  not in the Function Runtime Catalogue
 
-            0 satisfied, 2 unknown, 0 incompatible on php84 (measured 2026-11-22)
+            0 satisfied, 2 unknown, 0 incompatible on php84 measured on 2026-11-22 (shipped with jdecool/scaleway-runtime)
             This covers declared Platform Requirements only, not whether the application runs.
 
             TXT], $this->check('php84'));
@@ -133,7 +133,15 @@ final class DoctorTest extends TestCase
     {
         $this->application(['composer-runtime-api' => '^2.2', 'symfony/runtime' => '^8.0'], [self::package('symfony/runtime', ['composer-plugin-api' => '^1.0|^2.0', 'composer' => '^2.0', 'php' => '>=8.2'])]);
 
-        self::assertSame([true, "1 satisfied, 0 unknown, 0 incompatible on php84 (measured 2026-11-22)\n".self::SCOPE."\n"], $this->check('php84'));
+        self::assertSame([true, "1 satisfied, 0 unknown, 0 incompatible on php84 measured on 2026-11-22 (shipped with jdecool/scaleway-runtime)\n".self::SCOPE."\n"], $this->check('php84'));
+    }
+
+    public function testReportNamesWhereTheMeasurementComesFrom(): void
+    {
+        $this->catalogue = new FunctionRuntimeCatalogue($this->catalogue->functionRuntimes, ['php84' => 'function-runtimes.json']);
+        $this->application(['php' => '>=8.4']);
+
+        self::assertStringContainsString('1 satisfied, 0 unknown, 0 incompatible on php84 measured on 2026-11-22 (function-runtimes.json)', $this->check('php84')[1]);
     }
 
     public function testUnmeasuredFunctionRuntimeIsRefused(): void
@@ -208,6 +216,7 @@ final class DoctorTest extends TestCase
         self::assertSame(1, $exitCode);
         self::assertStringStartsWith('Usage: scaleway-doctor --runtime=<function-runtime>', $stderr);
         self::assertSame(1, self::runDoctor(['--runtime=php83'])[0]);
+        self::assertSame(1, self::runDoctor(['--runtime=php84', '--update-catalogue'])[0]);
     }
 
     /**

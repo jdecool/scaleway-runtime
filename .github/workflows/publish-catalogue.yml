@@ -1,0 +1,57 @@
+name: Publish the Function Runtime Catalogue
+
+# Merging a measurement into main is the maintainer's decision to publish it: applications then download it with
+# "scaleway-doctor --update-catalogue" (see docs/adr/0013-publish-the-catalogue-for-download-into-the-application.md).
+on:
+  push:
+    branches: [main]
+    paths:
+      - resources/function-runtimes.php
+      - src/FunctionRuntimeCatalogue.php
+      - probe/publish.php
+      - .github/workflows/publish-catalogue.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Generate the published JSON
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          coverage: none
+
+      - uses: ramsey/composer-install@v4
+        with:
+          composer-options: --no-dev
+
+      - name: Generate function-runtimes.json
+        run: |
+          mkdir _site
+          php probe/publish.php > _site/function-runtimes.json
+
+      - uses: actions/upload-pages-artifact@v5
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}function-runtimes.json
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

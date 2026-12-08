@@ -14,7 +14,7 @@ Requirements and installation live in the root [README](../README.md), the vocab
 
 ## Shipping
 
-- [Compatibility check](compatibility-check.md) - checking the Platform Requirements of the lock against a Function Runtime with `scaleway-doctor`, before deploying.
+- [Compatibility check](compatibility-check.md) - checking the Platform Requirements of the lock against a Function Runtime with `scaleway-doctor`, before deploying, and downloading the latest Function Runtime Catalogue.
 - [Packaging](packaging.md) - building the deployment zip with `scaleway-package`, what it ships and what it refuses.
 - [Deployment](deployment.md) - deploying the code with `scaleway-deploy`, the Function Configuration with Terraform, what Scaleway's `composer install` does at deploy time, and checking a deployment with `scaleway-check`.
 - [Logs](logs.md) - where the function's output shows up in Cockpit, and querying it from the command line.
