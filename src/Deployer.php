@@ -70,7 +70,7 @@ final readonly class Deployer
         }
         $this->function = $options['function'] ?? throw new \InvalidArgumentException('--function is required.');
         $this->runtime = $options['runtime'] ?? throw new \InvalidArgumentException('--runtime is required.');
-        FunctionRuntimeCatalogue::load()->get($this->runtime);
+        FunctionRuntimeCatalogue::forApplication($this->appDir)->get($this->runtime);
         $this->namespace = $options['namespace'] ?? null;
         $this->region = $options['region'] ?? null;
         $this->checkPath = $options['check'] ?? null;

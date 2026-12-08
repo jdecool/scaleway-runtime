@@ -18,6 +18,8 @@ final readonly class Packager
         '/vendor', '/var', '/tests',
         '/.env.local', '/.env.local.php', '/.env.*.local',
         '/phpunit.xml', '/phpunit.xml.dist', '/.phpunit.cache', '/.phpunit.result.cache', '/.php-cs-fixer.cache',
+        // Read by the check before packaging only, Scaleway never runs it.
+        '/'.FunctionRuntimeCatalogue::APPLICATION_FILE,
         '.git', '.idea', '.vscode', '.DS_Store', 'node_modules',
         // Terraform state holds secrets in clear text.
         '.terraform', '*.tfstate', '*.tfstate.*',
@@ -50,7 +52,7 @@ final readonly class Packager
             }
         }
         self::checkLock((string) file_get_contents($this->appDir.'/composer.json'), (string) file_get_contents($this->appDir.'/composer.lock'));
-        if (null !== $functionRuntime && !new Doctor(FunctionRuntimeCatalogue::load(), $this->log)->check($this->appDir, $functionRuntime)) {
+        if (null !== $functionRuntime && !new Doctor(FunctionRuntimeCatalogue::forApplication($this->appDir), $this->log)->check($this->appDir, $functionRuntime)) {
             throw new \RuntimeException(\sprintf('%s does not meet the Platform Requirements above: Scaleway\'s "composer install" would fail, and every Invocation answer a 500.', $functionRuntime));
         }
 

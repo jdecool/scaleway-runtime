@@ -88,7 +88,7 @@ final readonly class FunctionRuntimeCatalogue
             restore_error_handler();
         }
         if (false === $json) {
-            throw new \RuntimeException(\sprintf('Cannot download the Function Runtime Catalogue from %s: %s', $url, \is_string($error) ? $error : 'unknown error'));
+            throw new \RuntimeException(\sprintf('Cannot download the Function Runtime Catalogue from %s: %s', $url, \is_string($error) ? trim($error) : 'unknown error'));
         }
         $catalogue = self::fromJson($json, $url);
 
