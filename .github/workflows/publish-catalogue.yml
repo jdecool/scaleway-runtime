@@ -8,6 +8,7 @@ on:
     paths:
       - resources/function-runtimes.php
       - src/FunctionRuntimeCatalogue.php
+      - src/FunctionRuntimeCataloguePage.php
       - probe/publish.php
       - .github/workflows/publish-catalogue.yml
   workflow_dispatch:
@@ -21,7 +22,7 @@ concurrency:
 
 jobs:
   build:
-    name: Generate the published JSON
+    name: Generate the published catalogue
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -35,10 +36,8 @@ jobs:
         with:
           composer-options: --no-dev
 
-      - name: Generate function-runtimes.json
-        run: |
-          mkdir _site
-          php probe/publish.php > _site/function-runtimes.json
+      - name: Generate function-runtimes.json and index.html
+        run: php probe/publish.php _site
 
       - uses: actions/upload-pages-artifact@v5
 
@@ -51,7 +50,7 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}function-runtimes.json
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5

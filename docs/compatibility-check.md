@@ -53,6 +53,7 @@ vendor/bin/scaleway-doctor --update-catalogue
 ```
 
 It downloads `https://jdecool.github.io/scaleway-runtime/function-runtimes.json`, validates it, and writes it to `function-runtimes.json` at the root of the application, next to `composer.json`.
+To read the catalogue rather than download it, see its summary at <https://jdecool.github.io/scaleway-runtime/>.
 Commit that file: the check reads it, so its outcome changes only with a commit, and never needs the network.
 On a failed download or an invalid catalogue, it exits with `1` and leaves the previous file as it was.
 A catalogue whose schema version this version of the package does not know is refused: update `jdecool/scaleway-runtime`.
