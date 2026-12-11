@@ -3,14 +3,14 @@
 declare(strict_types=1);
 
 /*
- * Writes the Function Runtime Catalogue published on GitHub Pages into the given directory: function-runtimes.json,
- * which applications download, and index.html, its human-readable summary. Both come from
+ * Writes the GitHub Pages site into the given directory: function-runtimes.json, the Function Runtime Catalogue which
+ * applications download, and index.html, the project page that also summarizes the catalogue. Both come from
  * resources/function-runtimes.php, which a test keeps generated from tests/Fixtures/FunctionRuntimes: see
  * docs/probe-results.md#function-runtime-catalogue.
  */
 
 use JDecool\ScalewayRuntime\FunctionRuntimeCatalogue;
-use JDecool\ScalewayRuntime\FunctionRuntimeCataloguePage;
+use JDecool\ScalewayRuntime\ProjectPage;
 
 require __DIR__.'/../vendor/autoload.php';
 
@@ -25,7 +25,7 @@ if (!is_dir($dir) && !mkdir($dir, 0o777, true) && !is_dir($dir)) {
 }
 
 $catalogue = FunctionRuntimeCatalogue::load();
-foreach ([basename(FunctionRuntimeCatalogue::URL) => $catalogue->toJson(), 'index.html' => new FunctionRuntimeCataloguePage($catalogue)->render()] as $file => $content) {
+foreach ([basename(FunctionRuntimeCatalogue::URL) => $catalogue->toJson(), 'index.html' => new ProjectPage($catalogue)->render()] as $file => $content) {
     if (false === file_put_contents($dir.'/'.$file, $content)) {
         fwrite(\STDERR, \sprintf("Cannot write \"%s/%s\".\n", $dir, $file));
         exit(1);
